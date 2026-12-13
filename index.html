@@ -25,8 +25,9 @@
     --hint-text: #0d9488;
     --footer-bg: #115e59;
     --footer-text: #ccfbf1;
-    --social-bg: #f0fdfa;
+    --social-bg: #e2f8f5;
     --social-icon: #115e59;
+    --social-border: #b2ebe4;
   }
 
   /* Темная тема */
@@ -46,8 +47,9 @@
     --hint-text: #99f6e4;
     --footer-bg: #020617;
     --footer-text: #94a3b8;
-    --social-bg: #1e293b;
+    --social-bg: #1a2438;
     --social-icon: #99f6e4;
+    --social-border: #334155;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -87,7 +89,6 @@
   .logo-img {
     width: 36px;
     height: 36px;
-    /* Форма ромба с усеченными углами (восьмиугольник) */
     clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
     object-fit: cover;
     background-color: rgba(255, 255, 255, 0.1); 
@@ -121,13 +122,8 @@
     padding: 0;
   }
   
-  .theme-toggle:hover {
-    background: rgba(255, 255, 255, 0.1);
-  }
-  
-  .theme-toggle:active {
-    transform: scale(0.9);
-  }
+  .theme-toggle:hover { background: rgba(255, 255, 255, 0.1); }
+  .theme-toggle:active { transform: scale(0.9); }
 
   .theme-toggle img {
     width: 32px;
@@ -138,9 +134,7 @@
     transition: border-color 0.3s;
   }
 
-  [data-theme="dark"] .theme-toggle img {
-    border-color: rgba(255, 255, 255, 0.5);
-  }
+  [data-theme="dark"] .theme-toggle img { border-color: rgba(255, 255, 255, 0.5); }
 
   nav { position: relative; }
   .menu-btn {
@@ -395,22 +389,14 @@
 
   /* === БЛОК: Социальные сети === */
   .social-section {
-    /* Делаем фон чуть темнее, чем у сайта, чтобы блок выделялся */
-    background: #e2f8f5; /* Слегка затемненный бирюзовый */
+    background: var(--social-bg);
     border-radius: 12px;
     padding: 30px;
-    border: 1px solid #b2ebe4; /* Более темная рамка */
-    box-shadow: 0 4px 15px rgba(13, 148, 136, 0.08); /* Легкая тень */
+    border: 1px solid var(--social-border);
+    box-shadow: 0 4px 15px rgba(13, 148, 136, 0.08);
     text-align: center;
     transition: all 0.3s ease;
     margin-bottom: 20px;
-  }
-
-  /* В темной теме тоже делаем блок чуть светлее/контрастнее */
-  [data-theme="dark"] .social-section {
-    background: #1a2438; /* Темно-синий, чуть светлее фона сайта */
-    border: 1px solid #334155;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
   }
 
   .social-title {
@@ -433,19 +419,11 @@
     width: 56px;
     height: 56px;
     border-radius: 50%;
-    /* Делаем фон кружочков белым, чтобы они выделялись на темном блоке */
-    background: #ffffff; 
-    color: var(--primary); /* Цвет иконок бирюзовый */
+    background: var(--card-bg); 
+    color: var(--primary);
     text-decoration: none;
     transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    border: 1px solid #b2ebe4; /* Рамка вокруг кружочков */
-  }
-
-  /* В темной теме кружочки должны быть темными */
-  [data-theme="dark"] .social-link {
-    background: #0f172a;
-    border-color: #334155;
-    color: #99f6e4;
+    border: 1px solid var(--social-border);
   }
 
   .social-link:hover {
@@ -462,6 +440,7 @@
     fill: currentColor;
     transition: fill 0.3s ease;
   }
+
   /* === ПОДВАЛ (Footer) === */
   footer {
     background: var(--footer-bg);
@@ -551,7 +530,6 @@
 <header>
   <!-- Обертка логотипа -->
   <a class="logo-wrapper" href="./index.html">
-    <!-- ВСТАВЬТЕ СЮДА НАЗВАНИЕ ВАШЕГО ЛОГОТИПА -->
     <img src="logo.jpg" alt="Логотип" class="logo-img">
     <span class="logo-text">Pechorin's nature's site</span>
   </a>
@@ -627,21 +605,18 @@
     <div class="social-title">Где еще меня можно найти</div>
     <div class="social-links">
       
-      <!-- ССЫЛКА НА TIKTOK (Замените # на вашу ссылку) -->
       <a href="https://www.tiktok.com/@v1kt0r_uwu?_t=ZP-8tlv2rTVkLO&_r=1" class="social-link" target="_blank" title="TikTok">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>
         </svg>
       </a>
 
-      <!-- ССЫЛКА НА PINTEREST (Замените # на вашу ссылку) -->
       <a href="https://pin.it/TPUVaeyH8" class="social-link" target="_blank" title="Pinterest">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.951-7.252 4.195 0 7.463 2.988 7.463 6.982 0 4.171-2.628 7.527-6.281 7.527-1.227 0-2.383-.638-2.779-1.391l-.758 2.897c-.272 1.05-1.01 2.362-1.501 3.155C9.452 23.905 10.714 24 12.017 24c6.621 0 11.988-5.367 11.988-11.987C24.005 5.367 18.638 0 12.017 0z"/>
         </svg>
       </a>
 
-      <!-- ССЫЛКА НА TELEGRAM (Замените # на вашу ссылку) -->
       <a href="http://t.me/Hetero_Chromia" class="social-link" target="_blank" title="Telegram">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/>
@@ -794,4 +769,20 @@
 
       phoneModel.position.set(0, 0, 0);
       const box = new THREE.Box3().setFromObject(phoneModel);
-      const size = box.getSize(new THREE.Vector3
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z);
+      const targetSize = 4; 
+      const scale = targetSize / maxDim;
+      phoneModel.scale.set(scale, scale, scale);
+
+      scene.add(phoneModel);
+
+      camera.position.set(0, 0, initialCameraZ);
+      controls.target.set(0, 0, 0);
+      controls.update();
+    },
+    (xhr) => {},
+    (error) => { console.error('Ошибка загрузки модели:', error); }
+  );
+
+  document
