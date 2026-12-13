@@ -12,6 +12,8 @@
     --bg-color: #f0fdfa;
     --text-color: #134e4a;
     --header-bg: #115e59;
+    --card-bg: #ffffff;
+    --tg-blue: #2aabee;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -32,11 +34,12 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    position: sticky; /* Шапка остается при прокрутке */
+    position: sticky;
     top: 0;
     z-index: 100;
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
   }
+  
   .logo {
     color: #fff;
     font-size: 20px;
@@ -93,7 +96,7 @@
   #canvas-wrapper {
     position: relative;
     width: 100%;
-    height: 60vh; /* 60% высоты экрана отдано под 3D */
+    height: 55vh;
     min-height: 400px;
     background: var(--bg-color);
     border-bottom: 2px solid #ccfbf1;
@@ -105,11 +108,9 @@
     height: 100%;
     cursor: grab;
   }
-  #canvas-container:active {
-    cursor: grabbing;
-  }
+  #canvas-container:active { cursor: grabbing; }
 
-  /* Панель с кнопками поверх 3D */
+  /* Кнопки зума */
   .zoom-controls {
     position: absolute;
     bottom: 20px;
@@ -136,13 +137,8 @@
     transition: all 0.2s ease;
     user-select: none;
   }
-  .zoom-btn:hover {
-    background: var(--primary);
-    color: #fff;
-  }
-  .zoom-btn:active {
-    transform: scale(0.95);
-  }
+  .zoom-btn:hover { background: var(--primary); color: #fff; }
+  .zoom-btn:active { transform: scale(0.95); }
 
   .hint {
     position: absolute;
@@ -158,7 +154,31 @@
     border: 1px solid #ccfbf1;
   }
 
-  /* Блок контента под 3D */
+  /* Шуточный текст */
+  .joke-text {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 12px 20px;
+    border-radius: 12px;
+    color: var(--header-bg);
+    font-size: 16px;
+    font-weight: bold;
+    box-shadow: 0 4px 15px rgba(13, 148, 136, 0.15);
+    backdrop-filter: blur(8px);
+    border: 1px solid #ccfbf1;
+    pointer-events: none;
+    z-index: 10;
+    max-width: 80%;
+    line-height: 1.4;
+  }
+  .joke-text span {
+    font-size: 20px;
+    margin-right: 5px;
+  }
+
+  /* Контент под 3D */
   main {
     flex: 1;
     padding: 40px 24px;
@@ -166,10 +186,103 @@
     margin: 0 auto;
     width: 100%;
   }
-  main h1 { margin-bottom: 20px; font-size: 28px; color: var(--header-bg); }
-  main p { line-height: 1.6; margin-bottom: 15px; }
+
+  /* === Стили для карточки Telegram === */
+  .tg-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(17, 94, 89, 0.1);
+    padding: 30px;
+    text-align: center;
+    border: 1px solid #ccfbf1;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 40px;
+  }
   
-  /* Заглушка для будущего контента */
+  .tg-card::before {
+    content: '';
+    position: absolute;
+    top: -50px;
+    right: -50px;
+    width: 150px;
+    height: 150px;
+    background: var(--tg-blue);
+    opacity: 0.1;
+    border-radius: 50%;
+    filter: blur(20px);
+  }
+
+  .tg-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin: 0 auto 15px;
+    border: 3px solid var(--bg-color);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    display: block;
+  }
+
+  .tg-title {
+    font-size: 22px;
+    font-weight: bold;
+    color: var(--header-bg);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  
+  .tg-title svg {
+    width: 20px;
+    height: 20px;
+    fill: var(--tg-blue);
+  }
+
+  .tg-desc {
+    font-size: 15px;
+    color: #4b5563;
+    line-height: 1.6;
+    text-align: left;
+    padding-left: 20px; 
+    padding-right: 20px;
+    margin-bottom: 20px;
+    width: 100%; 
+    box-sizing: border-box;
+  }
+
+  .tg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--tg-blue);
+    color: #fff;
+    text-decoration: none;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(42, 171, 238, 0.4);
+    width: fit-content;
+    margin: 0 auto;
+  }
+
+  .tg-btn:hover {
+    background: #1f96d6;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(42, 171, 238, 0.6);
+  }
+
+  .tg-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+
   .content-placeholder {
     background: #fff;
     border-radius: 12px;
@@ -177,7 +290,6 @@
     border: 1px dashed var(--primary);
     text-align: center;
     color: #888;
-    margin-top: 20px;
   }
 </style>
 </head>
@@ -199,9 +311,13 @@
 <div id="canvas-wrapper">
   <div id="canvas-container"></div>
   
+  <!-- Шуточный текст -->
+  <div class="joke-text">
+    <span>🌀</span> Кто СДВГ — можете покрутить
+  </div>
+  
   <div class="hint">Крутите и приближайте пальцами</div>
   
-  <!-- Кнопки зума -->
   <div class="zoom-controls">
     <button class="zoom-btn" id="zoomInBtn" title="Приблизить">+</button>
     <button class="zoom-btn" id="zoomOutBtn" title="Отдалить">−</button>
@@ -210,18 +326,44 @@
 
 <!-- Контент под 3D -->
 <main>
-  <h1>Добро пожаловать</h1>
-  <p>Здесь будет основной текст вашей главной страницы. Теперь вы можете прокручивать страницу вниз, а 3D-модель останется наверху.</p>
-  <p>Попробуйте покрутить телефон, приблизить его колесиком мыши, двумя пальцами на экране телефона или кнопками «+» и «−» в правом нижнем углу.</p>
   
-  <div class="content-placeholder">
-    <p><b>Место для будущего наполнения</b></p>
-    <p>Здесь появятся карточки товаров, описание, галерея или другой контент.</p>
+  <!-- КАРТОЧКА TELEGRAM -->
+  <div class="tg-card">
+    <img src="./avatar.jpg" alt="Аватар канала" class="tg-avatar">
+    
+    <div class="tg-title">
+      ✎ Pechorin's nature
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+    </div>
+    
+    <div class="tg-desc">
+      <div style="text-align: center; margin-bottom: 15px; font-weight: bold;">
+        Подписываясь на данный канал, вы подтверждаете:
+      </div>
+      
+      <div style="text-align: left; padding-left: 30px;">
+        1. Что вам есть 18 лет 🔞<br>
+        2. Что вы согласны с любыми личными убеждениями автора ✍️<br>
+        3. Что вы толерантны к его мировоззрению и не имеете права его презирать ☮️
+      </div>
+    </div>
+    
+    <div style="text-align: center;">
+      <a href="https://t.me/+leHxqET65m9jN2Q6" class="tg-btn" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+        Перейти в Telegram
+      </a>
+    </div>
   </div>
+  <!-- КОНЕЦ КАРТОЧКИ TELEGRAM -->
+
+  <div class="content-placeholder">
+    <p><b>Место для остального наполнения главной страницы</b></p>
+  </div>
+  
 </main>
 
 <script>
-  // Логика выпадающего меню
   (function () {
     var btn = document.getElementById('menuBtn');
     var dropdown = document.getElementById('dropdown');
@@ -235,7 +377,6 @@
   })();
 </script>
 
-<!-- Подключение Three.js и модулей -->
 <script type="importmap">
 {
   "imports": {
@@ -254,18 +395,13 @@
 
   const container = document.getElementById('canvas-container');
 
-  // 1. Сцена
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#f0fdfa'); // Вернули светлый бирюзовый фон
+  scene.background = new THREE.Color('#f0fdfa'); 
 
-  // 2. Камера
   const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-  
-  // Начальные координаты камеры (для ограничения зума)
   const initialCameraZ = 8;
   camera.position.set(0, 0, initialCameraZ); 
 
-  // 3. Рендерер
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -274,11 +410,9 @@
   renderer.shadowMap.enabled = true;
   container.appendChild(renderer.domElement);
 
-  // 4. Окружение
   const pmremGenerator = new THREE.PMREMGenerator(renderer);
   scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
 
-  // 5. Свет
   const ambientLight = new THREE.AmbientLight(0xffffff, 1.5);
   scene.add(ambientLight);
   
@@ -291,19 +425,15 @@
   fillLight.position.set(-5, 0, 5);
   scene.add(fillLight);
 
-  // 6. Управление (Включаем зум)
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.05;
   controls.enablePan = false;
-  
-  // Настройки зума
   controls.enableZoom = true; 
   controls.zoomSpeed = 1.0; 
-  controls.minDistance = 3;  // Максимальное приближение (чтобы не провалиться внутрь)
-  controls.maxDistance = 15; // Максимальное отдаление
+  controls.minDistance = 3;  
+  controls.maxDistance = 15; 
 
-  // 7. Загрузка модели
   const dracoLoader = new DRACOLoader();
   dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/'); 
 
@@ -316,7 +446,6 @@
     './phone.glb',
     (gltf) => {
       phoneModel = gltf.scene;
-      
       phoneModel.traverse((child) => {
         if (child.isMesh) {
           child.castShadow = true;
@@ -325,10 +454,8 @@
       });
 
       phoneModel.position.set(0, 0, 0);
-
       const box = new THREE.Box3().setFromObject(phoneModel);
       const size = box.getSize(new THREE.Vector3());
-      
       const maxDim = Math.max(size.x, size.y, size.z);
       const targetSize = 4; 
       const scale = targetSize / maxDim;
@@ -339,29 +466,20 @@
       camera.position.set(0, 0, initialCameraZ);
       controls.target.set(0, 0, 0);
       controls.update();
-      
-      console.log('Модель успешно добавлена!');
     },
-    (xhr) => {
-      console.log((xhr.loaded / xhr.total * 100) + '% загружено');
-    },
-    (error) => {
-      console.error('Ошибка загрузки модели:', error);
-    }
+    (xhr) => {},
+    (error) => { console.error('Ошибка загрузки модели:', error); }
   );
 
-  // --- Логика кнопок зума ---
   document.getElementById('zoomInBtn').addEventListener('click', () => {
-    // Приближаем: уменьшаем дистанцию до цели
     const newDistance = camera.position.distanceTo(controls.target) - 1;
     if (newDistance >= controls.minDistance) {
-      camera.position.z = newDistance; // У нас камера смотрит по оси Z
+      camera.position.z = newDistance;
       controls.update();
     }
   });
 
   document.getElementById('zoomOutBtn').addEventListener('click', () => {
-    // Отдаляем: увеличиваем дистанцию
     const newDistance = camera.position.distanceTo(controls.target) + 1;
     if (newDistance <= controls.maxDistance) {
       camera.position.z = newDistance;
@@ -369,7 +487,6 @@
     }
   });
 
-  // 8. Анимация
   function animate() {
     requestAnimationFrame(animate);
     controls.update();
@@ -377,7 +494,6 @@
   }
   animate();
 
-  // 9. Адаптация под размер экрана
   window.addEventListener('resize', () => {
     const width = container.clientWidth;
     const height = container.clientHeight;
