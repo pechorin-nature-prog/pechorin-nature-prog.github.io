@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Страница 2 — Закрытый доступ</title>
+<title>Приватная зона</title>
 <style>
   /* Зелено-бирюзовая палитра (Светлая тема) */
   :root {
@@ -64,7 +64,7 @@
     transition: background-color 0.3s ease;
   }
   
-  /* Логотип */
+  /* Логотип и название */
   .logo-wrapper {
     display: flex;
     align-items: center;
@@ -86,13 +86,14 @@
     font-weight: bold;
   }
 
-  /* Меню и переключатели */
+  /* Контейнер для кнопок в шапке */
   .header-controls {
     display: flex;
     align-items: center;
     gap: 15px;
   }
 
+  /* Тумблер темы */
   .theme-toggle {
     background: none;
     border: none;
@@ -175,7 +176,7 @@
     width: 100%;
     height: 100%;
     background: var(--bg-color);
-    z-index: 9999; /* Поверх всего */
+    z-index: 9999;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -198,12 +199,18 @@
     width: 100%;
     text-align: center;
     border: 1px solid var(--card-border);
+    transition: transform 0.3s ease;
   }
 
+  /* Круглая иконка замка */
   .lock-icon {
-    font-size: 48px;
-    margin-bottom: 20px;
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 50%; /* Идеальный круг */
+    margin: 0 auto 20px;
     display: block;
+    border: 2px solid var(--card-border);
   }
 
   .lock-title {
@@ -224,9 +231,16 @@
     line-height: 1.5;
   }
 
+  /* Обертка для поля ввода и кнопки "глаз" */
+  .password-wrapper {
+    position: relative;
+    width: 100%;
+    margin-bottom: 15px;
+  }
+
   .lock-input {
     width: 100%;
-    padding: 12px 15px;
+    padding: 12px 50px 12px 15px; /* Отступ справа больше, чтобы текст не залезал под иконку */
     border: 2px solid #cbd5e1;
     border-radius: 8px;
     font-size: 16px;
@@ -234,13 +248,44 @@
     color: var(--text-color);
     outline: none;
     transition: border-color 0.3s;
-    margin-bottom: 15px;
     text-align: center;
     letter-spacing: 2px;
   }
 
   .lock-input:focus {
     border-color: var(--primary);
+  }
+
+  /* Кнопка "Показать пароль" (Глаз) */
+  .toggle-password {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+
+  .toggle-password:active {
+    transform: translateY(-50%) scale(0.9);
+  }
+
+  /* Стиль для круглой иконки внутри кнопки */
+  .toggle-password img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
   }
 
   .lock-btn {
@@ -366,12 +411,23 @@
 
 <!-- Экран блокировки -->
 <div id="lock-screen">
-  <div class="lock-card">
-    <span class="lock-icon">🔒</span>
-    <h1 class="lock-title">Секретная страница</h1>
-    <p class="lock-text">Для доступа к этой странице необходимо ввести код-пароль.</p>
+  <div class="lock-card" id="lockCard">
     
-    <input type="password" id="password-input" class="lock-input" placeholder="Введите пароль" autocomplete="off">
+    <!-- ВАША ИКОНКА ЗАМКА -->
+    <img src="lock.jpg" alt="Замок" class="lock-icon">
+    
+    <h1 class="lock-title">Доступ к странице ограничен</h1>
+    <p class="lock-text">Для входа к этой странице необходимо ввести код-пароль.</p>
+    
+    <div class="password-wrapper">
+      <input type="password" id="password-input" class="lock-input" placeholder="Введите пароль" autocomplete="off">
+      
+      <!-- Кнопка "Показать пароль" с вашей иконкой -->
+      <button type="button" id="toggle-password" class="toggle-password" title="Показать пароль">
+        <img src="eye-closed.png" alt="Показать" id="eyeIcon">
+      </button>
+    </div>
+
     <button id="submit-btn" class="lock-btn">Войти</button>
     
     <div id="error-msg" class="lock-error"></div>
@@ -396,7 +452,7 @@
         <button class="menu-btn" id="menuBtn" type="button">Меню ▾</button>
         <div class="dropdown" id="dropdown">
           <a href="./index.html">Главная</a>
-          <a href="./page2.html" class="active">Страница 2</a>
+          <a href="./page2.html" class="active">Приватная зона</a>
           <a href="./page3.html">Страница 3</a>
         </div>
       </nav>
@@ -426,13 +482,34 @@
 
 <script>
   // ВСТАВЬТЕ СЮДА ВАШ ПАРОЛЬ (в кавычках)
-  const SECRET_PASSWORD = '1234'; 
+  const SECRET_PASSWORD = '05042008'; 
 
   const lockScreen = document.getElementById('lock-screen');
+  const lockCard = document.getElementById('lockCard');
   const protectedContent = document.getElementById('protected-content');
   const passwordInput = document.getElementById('password-input');
   const submitBtn = document.getElementById('submit-btn');
   const errorMsg = document.getElementById('error-msg');
+  const togglePasswordBtn = document.getElementById('toggle-password');
+  const eyeIcon = document.getElementById('eyeIcon');
+
+  // ВСТАВЬТЕ СЮДА НАЗВАНИЯ ВАШИХ ИКОНОК ДЛЯ ГЛАЗ
+  const iconEyeOpen = 'eye-open.jpg';   // Открытый глаз (пароль виден)
+  const iconEyeClosed = 'eye-close.jpg'; // Закрытый глаз (пароль скрыт)
+
+  // Устанавливаем начальную иконку (закрытый глаз)
+  eyeIcon.src = iconEyeClosed;
+
+  // Переключение видимости пароля
+  togglePasswordBtn.addEventListener('click', () => {
+    if (passwordInput.type === 'password') {
+      passwordInput.type = 'text';
+      eyeIcon.src = iconEyeOpen;
+    } else {
+      passwordInput.type = 'password';
+      eyeIcon.src = iconEyeClosed;
+    }
+  });
 
   // Функция проверки пароля
   function checkPassword() {
@@ -452,11 +529,10 @@
       passwordInput.value = '';
       passwordInput.focus();
       
-      const card = document.querySelector('.lock-card');
-      card.style.transform = 'translateX(-10px)';
-      setTimeout(() => card.style.transform = 'translateX(10px)', 100);
-      setTimeout(() => card.style.transform = 'translateX(-10px)', 200);
-      setTimeout(() => card.style.transform = 'translateX(0)', 300);
+      lockCard.style.transform = 'translateX(-10px)';
+      setTimeout(() => lockCard.style.transform = 'translateX(10px)', 100);
+      setTimeout(() => lockCard.style.transform = 'translateX(-10px)', 200);
+      setTimeout(() => lockCard.style.transform = 'translateX(0)', 300);
     }
   }
 
@@ -465,6 +541,12 @@
   passwordInput.addEventListener('keypress', function (e) {
     if (e.key === 'Enter') checkPassword();
   });
+
+  // Применяем сохраненную тему сразу при загрузке (даже для экрана блокировки)
+  const initialTheme = localStorage.getItem('theme');
+  if (initialTheme === 'dark') {
+    document.body.setAttribute('data-theme', 'dark');
+  }
 
   // Функция инициализации меню и темы (вызывается после разблокировки)
   function initMenuAndTheme() {
@@ -507,12 +589,6 @@
         localStorage.setItem('theme', 'dark');
       }
     });
-  }
-
-  // Применяем сохраненную тему сразу при загрузке (даже для экрана блокировки)
-  const initialTheme = localStorage.getItem('theme');
-  if (initialTheme === 'dark') {
-    document.body.setAttribute('data-theme', 'dark');
   }
 </script>
 
