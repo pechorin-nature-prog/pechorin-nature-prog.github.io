@@ -189,28 +189,43 @@
 
   /* === Стили для карточки Telegram === */
   .tg-card {
-    background: var(--card-bg);
+    /* Базовый фон на случай, если картинка не загрузится */
+    background: #115e59; 
     border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(17, 94, 89, 0.1);
+    box-shadow: 0 10px 30px rgba(17, 94, 89, 0.2);
     padding: 30px;
     text-align: center;
     border: 1px solid #ccfbf1;
     position: relative;
     overflow: hidden;
     margin-bottom: 40px;
+    z-index: 1; 
   }
+
   
-  .tg-card::before {
+    /* Слой с размытой картинкой */
+  .tg-bg-image {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    width: calc(100% + 20px);
+    height: calc(100% + 20px);
+    background-image: url('bg-image.jpg'); /* Убрали ./ для надежности */
+    background-size: cover;
+    background-position: center;
+    background-color: #115e59; /* Если картинка не грузится, будет этот цвет */
+    filter: blur(8px);
+    transform: scale(1.1);
+    z-index: -1;
+  }
+
+   /* Затемнение поверх картинки */
+  .tg-bg-image::after {
     content: '';
     position: absolute;
-    top: -50px;
-    right: -50px;
-    width: 150px;
-    height: 150px;
-    background: var(--tg-blue);
-    opacity: 0.1;
-    border-radius: 50%;
-    filter: blur(20px);
+    top: 0; left: 0; right: 0; bottom: 0;
+    /* Чистый черный цвет с прозрачностью 60% */
+    background: rgba(70, 70, 70, 0.6); 
   }
 
   .tg-avatar {
@@ -219,20 +234,22 @@
     border-radius: 50%;
     object-fit: cover;
     margin: 0 auto 15px;
-    border: 3px solid var(--bg-color);
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    border: 3px solid rgba(255, 255, 255, 0.8); /* Сделали рамку светлее для контраста */
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
     display: block;
   }
 
+    /* Заголовок и текст */
   .tg-title {
     font-size: 22px;
     font-weight: bold;
-    color: var(--header-bg);
+    color: #ffffff; 
     margin-bottom: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.9); /* Сильная тень */
   }
   
   .tg-title svg {
@@ -241,16 +258,20 @@
     fill: var(--tg-blue);
   }
 
-  .tg-desc {
+    .tg-desc {
     font-size: 15px;
-    color: #4b5563;
+    color: #ffffff; 
     line-height: 1.6;
     text-align: left;
-    padding-left: 20px; 
-    padding-right: 20px;
+    padding: 15px 20px; 
     margin-bottom: 20px;
     width: 100%; 
     box-sizing: border-box;
+    
+    /* Подложка под текст */
+    background: rgba(0, 0, 0, 0.4); 
+    border-radius: 8px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.9);
   }
 
   .tg-btn {
@@ -311,7 +332,6 @@
 <div id="canvas-wrapper">
   <div id="canvas-container"></div>
   
-  <!-- Шуточный текст -->
   <div class="joke-text">
     <span>🌀</span> Кто СДВГ — можете покрутить
   </div>
@@ -329,6 +349,11 @@
   
   <!-- КАРТОЧКА TELEGRAM -->
   <div class="tg-card">
+    
+    <!-- Слой с размытым фоном -->
+    <div class="tg-bg-image"></div>
+    
+    <!-- Основное содержимое карточки (будет поверх фона) -->
     <img src="./avatar.jpg" alt="Аватар канала" class="tg-avatar">
     
     <div class="tg-title">
