@@ -785,4 +785,43 @@
     (error) => { console.error('Ошибка загрузки модели:', error); }
   );
 
-  document
+  document.getElementById('zoomInBtn').addEventListener('click', () => {
+    const newDistance = camera.position.distanceTo(controls.target) - 1;
+    if (newDistance >= controls.minDistance) {
+      camera.position.z = newDistance;
+      controls.update();
+    }
+  });
+
+  document.getElementById('zoomOutBtn').addEventListener('click', () => {
+    const newDistance = camera.position.distanceTo(controls.target) + 1;
+    if (newDistance <= controls.maxDistance) {
+      camera.position.z = newDistance;
+      controls.update();
+    }
+  });
+
+  function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  });
+
+  window.update3DTheme = function(colorHex) {
+    if (scene) {
+      scene.background = new THREE.Color(colorHex);
+    }
+  };
+</script>
+
+</body>
+</html>
