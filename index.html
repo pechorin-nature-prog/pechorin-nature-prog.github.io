@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Главная — 3D Телефон</title>
+<style>
+  /* Зелено-бирюзовая палитра */
+  :root {
+    --primary: #0d9488;
+    --primary-hover: #0f766e;
+    --bg-color: #f0fdfa;
+    --text-color: #134e4a;
+    --header-bg: #115e59;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg-color);
+    color: var(--text-color);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  
+  /* Шапка */
+  header {
+    background: var(--header-bg);
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; /* Шапка остается при прокрутке */
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+  .logo {
+    color: #fff;
+    font-size: 20px;
+    font-weight: bold;
+    text-decoration: none;
+  }
+  nav { position: relative; }
+  .menu-btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background 0.3s ease;
+  }
+  .menu-btn:hover { background: var(--primary-hover); }
+  
+  .dropdown {
+    position: absolute;
+    right: 0;
+    top: 48px;
+    background: #fff;
+    min-width: 200px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    border-radius: 4px;
+    overflow: hidden;
+    z-index: 10;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-15px) scale(0.95);
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0.4s;
+  }
+  .dropdown.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  .dropdown a {
+    display: block;
+    padding: 12px 18px;
+    color: var(--text-color);
+    text-decoration: none;
+    font-size: 15px;
+    transition: background 0.2s;
+  }
+  .dropdown a:hover { background: var(--bg-color); }
+  .dropdown a.active { background: #ccfbf1; font-weight: bold; color: var(--header-bg); }
+
+  /* Блок с 3D-моделью */
+  #canvas-wrapper {
+    position: relative;
+    width: 100%;
+    height: 60vh; /* 60% высоты экрана отдано под 3D */
+    min-height: 400px;
+    background: var(--bg-color);
+    border-bottom: 2px solid #ccfbf1;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  #canvas-container {
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+  #canvas-container:active {
+    cursor: grabbing;
+  }
+
+  /* Панель с кнопками поверх 3D */
+  .zoom-controls {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 10;
+  }
+  .zoom-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid var(--primary);
+    color: var(--primary);
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+  .zoom-btn:hover {
+    background: var(--primary);
+    color: #fff;
+  }
+  .zoom-btn:active {
+    transform: scale(0.95);
+  }
+
+  .hint {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    background: rgba(255, 255, 255, 0.8);
+    padding: 6px 12px;
+    border-radius: 20px;
+    color: var(--primary);
+    font-size: 12px;
+    pointer-events: none;
+    backdrop-filter: blur(4px);
+    border: 1px solid #ccfbf1;
+  }
+
+  /* Блок контента под 3D */
+  main {
+    flex: 1;
+    padding: 40px 24px;
+    max-width: 800px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  main h1 { margin-bottom: 20px; font-size: 28px; color: var(--header-bg); }
+  main p { line-height: 1.6; margin-bottom: 15px; }
+  
+  /* Заглушка для будущего контента */
+  .content-placeholder {
+    background: #fff;
+    border-radius: 12px;
+    padding: 30px;
+    border: 1px dashed var(--primary);
+    text-align: center;
+    color: #888;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="./index.html">Мой сайт</a>
+  <nav>
+    <button class="menu-btn" id="menuBtn" type="button">Меню ▾</button>
+    <div class="dropdown" id="dropdown">
+      <a href="./index.html" class="active">Главная</a>
+      <a href="./page2.html">Страница 2</a>
+      <a href="./page3.html">Страница 3</a>
+    </div>
+  </nav>
+</header>
+
+<!-- Блок с 3D -->
+<div id="canvas-wrapper">
+  <div id="canvas-container"></div>
+  
+  <div class="hint">Крутите и приближайте пальцами</div>
+  
+  <!-- Кнопки зума -->
+  <div class="zoom-controls">
+    <button class="zoom-btn" id="zoomInBtn" title="Приблизить">+</button>
+    <button class="zoom-btn" id="zoomOutBtn" title="Отдалить">−</button>
+  </div>
+</div>
+
+<!-- Контент под 3D -->
+<main>
+  <h1>Добро пожаловать</h1>
+  <p>Здесь будет основной текст вашей главной страницы. Теперь вы можете прокручивать страницу вниз, а 3D-модель останется наверху.</p>
+  <p>Попробуйте покрутить телефон, приблизить его колесиком мыши, двумя пальцами на экране телефона или кнопками «+» и «−» в правом нижнем углу.</p>
+  
+  <div class="content-placeholder">
+    <p><b>Место для будущего наполнения</b></p>
+    <p>Здесь появятся карточки товаров, описание, галерея или другой контент.</p>
+  </div>
+</main>
+
+<script>
+  // Логика выпадающего меню
+  (function () {
+    var btn = document.getElementById('menuBtn');
+    var dropdown = document.getElementById('dropdown');
+    if (!btn || !dropdown) return;
+    btn.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      dropdown.classList.toggle('show');
+    });
+    dropdown.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', function () { dropdown.classList.remove('show'); });
+  })();
+</script>
+
+<!-- Подключение Three.js и модулей -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+  import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+  const container = document.getElementById('canvas-container');
+
+  // 1. Сцена
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#f0fdfa'); // Вернули светлый бирюзовый фон
+
+  // 2. Камера
+  const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+  
+  // Начальные координаты камеры (для ограничения зума)
+  const initialCameraZ = 8;
+  camera.position.set(0, 0, initialCameraZ); 
+
+  // 3. Рендерер
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.2;
+  renderer.shadowMap.enabled = true;
+  container.appendChild(renderer.domElement);
+
+  // 4. Окружение
+  const pmremGenerator = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+
+  // 5. Свет
+  const ambientLight = new THREE.AmbientLight(0xffffff, 1.5);
+  scene.add(ambientLight);
+  
+  const dirLight = new THREE.DirectionalLight(0xffffff, 2);
+  dirLight.position.set(5, 10, 7);
+  dirLight.castShadow = true;
+  scene.add(dirLight);
+
+  const fillLight = new THREE.PointLight(0xffffff, 2, 15);
+  fillLight.position.set(-5, 0, 5);
+  scene.add(fillLight);
+
+  // 6. Управление (Включаем зум)
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.05;
+  controls.enablePan = false;
+  
+  // Настройки зума
+  controls.enableZoom = true; 
+  controls.zoomSpeed = 1.0; 
+  controls.minDistance = 3;  // Максимальное приближение (чтобы не провалиться внутрь)
+  controls.maxDistance = 15; // Максимальное отдаление
+
+  // 7. Загрузка модели
+  const dracoLoader = new DRACOLoader();
+  dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/'); 
+
+  const loader = new GLTFLoader();
+  loader.setDRACOLoader(dracoLoader); 
+
+  let phoneModel;
+
+  loader.load(
+    './phone.glb',
+    (gltf) => {
+      phoneModel = gltf.scene;
+      
+      phoneModel.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
+      });
+
+      phoneModel.position.set(0, 0, 0);
+
+      const box = new THREE.Box3().setFromObject(phoneModel);
+      const size = box.getSize(new THREE.Vector3());
+      
+      const maxDim = Math.max(size.x, size.y, size.z);
+      const targetSize = 4; 
+      const scale = targetSize / maxDim;
+      phoneModel.scale.set(scale, scale, scale);
+
+      scene.add(phoneModel);
+
+      camera.position.set(0, 0, initialCameraZ);
+      controls.target.set(0, 0, 0);
+      controls.update();
+      
+      console.log('Модель успешно добавлена!');
+    },
+    (xhr) => {
+      console.log((xhr.loaded / xhr.total * 100) + '% загружено');
+    },
+    (error) => {
+      console.error('Ошибка загрузки модели:', error);
+    }
+  );
+
+  // --- Логика кнопок зума ---
+  document.getElementById('zoomInBtn').addEventListener('click', () => {
+    // Приближаем: уменьшаем дистанцию до цели
+    const newDistance = camera.position.distanceTo(controls.target) - 1;
+    if (newDistance >= controls.minDistance) {
+      camera.position.z = newDistance; // У нас камера смотрит по оси Z
+      controls.update();
+    }
+  });
+
+  document.getElementById('zoomOutBtn').addEventListener('click', () => {
+    // Отдаляем: увеличиваем дистанцию
+    const newDistance = camera.position.distanceTo(controls.target) + 1;
+    if (newDistance <= controls.maxDistance) {
+      camera.position.z = newDistance;
+      controls.update();
+    }
+  });
+
+  // 8. Анимация
+  function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  // 9. Адаптация под размер экрана
+  window.addEventListener('resize', () => {
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  });
+</script>
+
+</body>
+</html>
