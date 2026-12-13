@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Главная — 3D Телефон</title>
 <style>
-  /* Зелено-бирюзовая палитра */
+  /* Зелено-бирюзовая палитра (Светлая тема по умолчанию) */
   :root {
     --primary: #0d9488;
     --primary-hover: #0f766e;
@@ -14,6 +14,32 @@
     --header-bg: #115e59;
     --card-bg: #ffffff;
     --tg-blue: #2aabee;
+    
+    --header-text: #ffffff;
+    --dropdown-bg: #ffffff;
+    --dropdown-hover: #f0fdfa;
+    --card-border: #ccfbf1;
+    --joke-bg: rgba(255, 255, 255, 0.9);
+    --joke-text: #115e59;
+    --hint-bg: rgba(255, 255, 255, 0.8);
+    --hint-text: #0d9488;
+  }
+
+  /* Темная тема */
+  [data-theme="dark"] {
+    --bg-color: #0f172a;
+    --text-color: #e2e8f0;
+    --header-bg: #020617;
+    --card-bg: #1e293b;
+    
+    --header-text: #f8fafc;
+    --dropdown-bg: #1e293b;
+    --dropdown-hover: #334155;
+    --card-border: #334155;
+    --joke-bg: rgba(30, 41, 59, 0.9);
+    --joke-text: #99f6e4;
+    --hint-bg: rgba(30, 41, 59, 0.8);
+    --hint-text: #99f6e4;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -24,6 +50,7 @@
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
   
   /* Шапка */
@@ -38,14 +65,61 @@
     top: 0;
     z-index: 100;
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: background-color 0.3s ease;
   }
   
   .logo {
-    color: #fff;
+    color: var(--header-text);
     font-size: 20px;
     font-weight: bold;
     text-decoration: none;
   }
+
+  /* Контейнер для кнопок в шапке */
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  /* Тумблер темы */
+  .theme-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%; /* Круглая кнопка */
+    transition: background 0.3s, transform 0.2s;
+    padding: 0;
+  }
+  
+  .theme-toggle:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  
+  .theme-toggle:active {
+    transform: scale(0.9);
+  }
+
+  /* Стили для картинки внутри кнопки */
+  .theme-toggle img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%; /* Делаем картинку идеально круглой */
+    object-fit: cover;  /* Чтобы картинка не сплющивалась */
+    border: 2px solid rgba(255, 255, 255, 0.2); /* Легкая рамка для красоты */
+    transition: border-color 0.3s;
+  }
+
+  /* Меняем цвет рамки, если тема темная */
+  [data-theme="dark"] .theme-toggle img {
+    border-color: rgba(255, 255, 255, 0.5);
+  }
+
   nav { position: relative; }
   .menu-btn {
     background: var(--primary);
@@ -63,7 +137,7 @@
     position: absolute;
     right: 0;
     top: 48px;
-    background: #fff;
+    background: var(--dropdown-bg);
     min-width: 200px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     border-radius: 4px;
@@ -89,8 +163,8 @@
     font-size: 15px;
     transition: background 0.2s;
   }
-  .dropdown a:hover { background: var(--bg-color); }
-  .dropdown a.active { background: #ccfbf1; font-weight: bold; color: var(--header-bg); }
+  .dropdown a:hover { background: var(--dropdown-hover); }
+  .dropdown a.active { background: var(--primary); color: #fff; font-weight: bold; }
 
   /* Блок с 3D-моделью */
   #canvas-wrapper {
@@ -98,10 +172,10 @@
     width: 100%;
     height: 55vh;
     min-height: 400px;
-    background: var(--bg-color);
-    border-bottom: 2px solid #ccfbf1;
+    border-bottom: 2px solid var(--card-border);
     overflow: hidden;
     flex-shrink: 0;
+    transition: border-color 0.3s ease;
   }
   #canvas-container {
     width: 100%;
@@ -124,7 +198,7 @@
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: #fff;
+    background: var(--card-bg);
     border: 2px solid var(--primary);
     color: var(--primary);
     font-size: 24px;
@@ -144,14 +218,15 @@
     position: absolute;
     bottom: 20px;
     left: 20px;
-    background: rgba(255, 255, 255, 0.8);
+    background: var(--hint-bg);
     padding: 6px 12px;
     border-radius: 20px;
-    color: var(--primary);
+    color: var(--hint-text);
     font-size: 12px;
     pointer-events: none;
     backdrop-filter: blur(4px);
-    border: 1px solid #ccfbf1;
+    border: 1px solid var(--card-border);
+    transition: all 0.3s ease;
   }
 
   /* Шуточный текст */
@@ -159,19 +234,20 @@
     position: absolute;
     top: 20px;
     left: 20px;
-    background: rgba(255, 255, 255, 0.9);
+    background: var(--joke-bg);
     padding: 12px 20px;
     border-radius: 12px;
-    color: var(--header-bg);
+    color: var(--joke-text);
     font-size: 16px;
     font-weight: bold;
     box-shadow: 0 4px 15px rgba(13, 148, 136, 0.15);
     backdrop-filter: blur(8px);
-    border: 1px solid #ccfbf1;
+    border: 1px solid var(--card-border);
     pointer-events: none;
     z-index: 10;
     max-width: 80%;
     line-height: 1.4;
+    transition: all 0.3s ease;
   }
   .joke-text span {
     font-size: 20px;
@@ -189,43 +265,36 @@
 
   /* === Стили для карточки Telegram === */
   .tg-card {
-    /* Базовый фон на случай, если картинка не загрузится */
-    background: #115e59; 
+    background: var(--card-bg);
     border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(17, 94, 89, 0.2);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
     padding: 30px;
     text-align: center;
-    border: 1px solid #ccfbf1;
+    border: 1px solid var(--card-border);
     position: relative;
     overflow: hidden;
     margin-bottom: 40px;
     z-index: 1; 
   }
-
   
-    /* Слой с размытой картинкой */
   .tg-bg-image {
     position: absolute;
-    top: -10px;
-    left: -10px;
+    top: -10px; left: -10px;
     width: calc(100% + 20px);
     height: calc(100% + 20px);
-    background-image: url('bg-image.jpg'); /* Убрали ./ для надежности */
+    background-image: url('bg-image.jpg');
     background-size: cover;
     background-position: center;
-    background-color: #115e59; /* Если картинка не грузится, будет этот цвет */
     filter: blur(8px);
     transform: scale(1.1);
     z-index: -1;
   }
 
-   /* Затемнение поверх картинки */
   .tg-bg-image::after {
     content: '';
     position: absolute;
     top: 0; left: 0; right: 0; bottom: 0;
-    /* Чистый черный цвет с прозрачностью 60% */
-    background: rgba(70, 70, 70, 0.6); 
+    background: rgba(0, 0, 0, 0.6);
   }
 
   .tg-avatar {
@@ -234,12 +303,11 @@
     border-radius: 50%;
     object-fit: cover;
     margin: 0 auto 15px;
-    border: 3px solid rgba(255, 255, 255, 0.8); /* Сделали рамку светлее для контраста */
+    border: 3px solid rgba(255, 255, 255, 0.8);
     box-shadow: 0 4px 10px rgba(0,0,0,0.2);
     display: block;
   }
 
-    /* Заголовок и текст */
   .tg-title {
     font-size: 22px;
     font-weight: bold;
@@ -249,7 +317,7 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
-    text-shadow: 1px 1px 3px rgba(0,0,0,0.9); /* Сильная тень */
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.9);
   }
   
   .tg-title svg {
@@ -258,7 +326,7 @@
     fill: var(--tg-blue);
   }
 
-    .tg-desc {
+  .tg-desc {
     font-size: 15px;
     color: #ffffff; 
     line-height: 1.6;
@@ -267,8 +335,6 @@
     margin-bottom: 20px;
     width: 100%; 
     box-sizing: border-box;
-    
-    /* Подложка под текст */
     background: rgba(0, 0, 0, 0.4); 
     border-radius: 8px;
     text-shadow: 1px 1px 2px rgba(0,0,0,0.9);
@@ -305,27 +371,37 @@
   }
 
   .content-placeholder {
-    background: #fff;
+    background: var(--card-bg);
     border-radius: 12px;
     padding: 30px;
     border: 1px dashed var(--primary);
     text-align: center;
-    color: #888;
+    color: var(--text-color);
+    transition: all 0.3s ease;
   }
 </style>
 </head>
 <body>
 
 <header>
-  <a class="logo" href="./index.html">Мой сайт</a>
-  <nav>
-    <button class="menu-btn" id="menuBtn" type="button">Меню ▾</button>
-    <div class="dropdown" id="dropdown">
-      <a href="./index.html" class="active">Главная</a>
-      <a href="./page2.html">Страница 2</a>
-      <a href="./page3.html">Страница 3</a>
-    </div>
-  </nav>
+  <a class="logo" href="./index.html">Pechorin's nature's site</a>
+  <div class="header-controls">
+    
+    <!-- Тумблер темы -->
+    <button class="theme-toggle" id="themeToggle" title="Сменить тему">
+      <!-- ВСТАВЬТЕ СЮДА НАЗВАНИЕ ВАШЕГО СОЛНЦА (например, sun.png) -->
+      <img src="sun.jpg" alt="Светлая тема" id="themeIcon">
+    </button>
+    
+    <nav>
+      <button class="menu-btn" id="menuBtn" type="button">Меню ▾</button>
+      <div class="dropdown" id="dropdown">
+        <a href="./index.html" class="active">Главная</a>
+        <a href="./page2.html">Страница 2</a>
+        <a href="./page3.html">Страница 3</a>
+      </div>
+    </nav>
+  </div>
 </header>
 
 <!-- Блок с 3D -->
@@ -349,11 +425,7 @@
   
   <!-- КАРТОЧКА TELEGRAM -->
   <div class="tg-card">
-    
-    <!-- Слой с размытым фоном -->
     <div class="tg-bg-image"></div>
-    
-    <!-- Основное содержимое карточки (будет поверх фона) -->
     <img src="./avatar.jpg" alt="Аватар канала" class="tg-avatar">
     
     <div class="tg-title">
@@ -365,7 +437,6 @@
       <div style="text-align: center; margin-bottom: 15px; font-weight: bold;">
         Подписываясь на данный канал, вы подтверждаете:
       </div>
-      
       <div style="text-align: left; padding-left: 30px;">
         1. Что вам есть 18 лет 🔞<br>
         2. Что вы согласны с любыми личными убеждениями автора ✍️<br>
@@ -389,6 +460,7 @@
 </main>
 
 <script>
+  // Логика выпадающего меню
   (function () {
     var btn = document.getElementById('menuBtn');
     var dropdown = document.getElementById('dropdown');
@@ -400,6 +472,38 @@
     dropdown.addEventListener('click', function (e) { e.stopPropagation(); });
     document.addEventListener('click', function () { dropdown.classList.remove('show'); });
   })();
+
+  // Логика переключения темы
+  const themeToggle = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  const body = document.body;
+  
+  // ВСТАВЬТЕ СЮДА НАЗВАНИЯ ВАШИХ ФАЙЛОВ
+  const iconSun = 'sun.jpg';   // Название картинки солнца
+  const iconMoon = 'moon.jpg'; // Название картинки луны
+
+  // Проверяем сохраненную тему при загрузке
+  const currentTheme = localStorage.getItem('theme');
+  if (currentTheme === 'dark') {
+    body.setAttribute('data-theme', 'dark');
+    themeIcon.src = iconMoon;
+  } else {
+    themeIcon.src = iconSun;
+  }
+
+  themeToggle.addEventListener('click', () => {
+    if (body.getAttribute('data-theme') === 'dark') {
+      body.removeAttribute('data-theme');
+      themeIcon.src = iconSun;
+      localStorage.setItem('theme', 'light');
+      update3DTheme('#f0fdfa');
+    } else {
+      body.setAttribute('data-theme', 'dark');
+      themeIcon.src = iconMoon;
+      localStorage.setItem('theme', 'dark');
+      update3DTheme('#0f172a');
+    }
+  });
 </script>
 
 <script type="importmap">
@@ -421,7 +525,8 @@
   const container = document.getElementById('canvas-container');
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#f0fdfa'); 
+  const initialBgColor = document.body.getAttribute('data-theme') === 'dark' ? '#0f172a' : '#f0fdfa';
+  scene.background = new THREE.Color(initialBgColor); 
 
   const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
   const initialCameraZ = 8;
@@ -526,6 +631,12 @@
     camera.updateProjectionMatrix();
     renderer.setSize(width, height);
   });
+
+  window.update3DTheme = function(colorHex) {
+    if (scene) {
+      scene.background = new THREE.Color(colorHex);
+    }
+  };
 </script>
 
 </body>
