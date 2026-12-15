@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Плейлист</title>
+<style>
+  :root {
+    --primary: #0d9488; --primary-hover: #0f766e; --bg-color: #f0fdfa; --text-color: #134e4a;
+    --header-bg: #115e59; --card-bg: #ffffff; --header-text: #ffffff; --dropdown-bg: #ffffff;
+    --dropdown-hover: #f0fdfa; --card-border: #ccfbf1; --footer-bg: #115e59; --footer-text: #ccfbf1;
+  }
+  [data-theme="dark"] {
+    --bg-color: #0f172a; --text-color: #e2e8f0; --header-bg: #020617; --card-bg: #1e293b;
+    --header-text: #f8fafc; --dropdown-bg: #1e293b; --dropdown-hover: #334155;
+    --card-border: #334155; --footer-bg: #020617; --footer-text: #94a3b8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background: var(--bg-color); color: var(--text-color); display: flex; flex-direction: column; min-height: 100vh; transition: background 0.3s; overflow-x: hidden; }
+  
+  header { background: var(--header-bg); padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+  .logo-wrapper { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .logo-img { width: 36px; height: 36px; clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%); object-fit: cover; }
+  .logo-text { color: var(--header-text); font-size: 20px; font-weight: bold; }
+  .header-controls { display: flex; align-items: center; gap: 15px; }
+  .theme-toggle { background: none; border: none; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .theme-toggle:hover { background: rgba(255, 255, 255, 0.1); }
+  .theme-toggle img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255, 255, 255, 0.2); }
+  nav { position: relative; }
+  .menu-btn { background: var(--primary); color: #fff; border: none; padding: 10px 18px; font-size: 16px; cursor: pointer; border-radius: 4px; }
+  .dropdown { position: absolute; right: 0; top: 48px; background: var(--dropdown-bg); min-width: 200px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border-radius: 4px; z-index: 10; opacity: 0; visibility: hidden; transform: translateY(-15px); transition: 0.3s; pointer-events: none; }
+  .dropdown.show { opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto; }
+  .dropdown a { display: block; padding: 12px 18px; color: var(--text-color); text-decoration: none; }
+  .dropdown a:hover { background: var(--dropdown-hover); }
+  .dropdown a.active { background: var(--primary); color: #fff; font-weight: bold; }
+  .back-hub-btn { background: var(--card-bg); color: var(--primary); border: 2px solid var(--primary); padding: 8px 16px; border-radius: 20px; text-decoration: none; font-weight: bold; font-size: 14px; transition: 0.3s; }
+  .back-hub-btn:hover { background: var(--primary); color: #fff; }
+  
+  main { flex: 1; padding: 40px 24px; max-width: 900px; margin: 0 auto; width: 100%; }
+  .main-title { font-size: 32px; margin-bottom: 30px; color: var(--header-bg); text-align: center; }
+  [data-theme="dark"] .main-title { color: var(--header-text); }
+  
+  /* Стили для категорий */
+  .categories-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+  .category-card { background: var(--card-bg); border-radius: 16px; padding: 30px 20px; text-align: center; cursor: pointer; border: 2px solid var(--card-border); transition: 0.3s; }
+  .category-card:hover { transform: translateY(-5px); border-color: var(--primary); box-shadow: 0 10px 20px rgba(13, 148, 136, 0.15); }
+  .category-card.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .category-icon { font-size: 40px; margin-bottom: 10px; display: block; }
+  .category-card h3 { font-size: 20px; color: var(--header-bg); margin: 0; }
+  [data-theme="dark"] .category-card h3 { color: var(--header-text); }
+  .category-card.active h3 { color: #fff; }
+
+  /* Список песен */
+  .songs-list { display: flex; flex-direction: column; gap: 15px; }
+  .song-item { display: flex; align-items: flex-start; background: var(--card-bg); border-radius: 12px; padding: 15px; border: 1px solid var(--card-border); transition: 0.2s; }
+  .song-cover { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; margin-right: 20px; background: #e2e8f0; flex-shrink: 0; }
+  
+  /* Обертка для инфы и плеера */
+  .song-content { flex: 1; display: flex; flex-direction: column; }
+  .song-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .song-info { display: flex; flex-direction: column; }
+  .song-title { font-size: 18px; font-weight: bold; margin-bottom: 4px; }
+  .song-artist { font-size: 14px; color: #64748b; }
+  
+  /* Встроенный плеер (скрыт по умолчанию) */
+  .audio-player { display: none; margin-top: 10px; width: 100%; }
+  .audio-player.active { display: block; }
+  
+  /* Кастомный вид для аудио тега */
+  audio { width: 100%; height: 40px; outline: none; border-radius: 20px; }
+
+  /* Кнопка "Слушать" */
+  .play-toggle-btn { background: var(--primary); color: #fff; border: none; padding: 8px 16px; border-radius: 20px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.3s; font-size: 14px; white-space: nowrap; }
+  .play-toggle-btn:hover { background: var(--primary-hover); transform: scale(1.05); }
+  
+  .empty-msg { text-align: center; color: #64748b; padding: 40px; font-size: 18px; }
+  
+  footer { background: var(--footer-bg); color: var(--footer-text); padding: 30px 24px; text-align: center; margin-top: auto; }
+  .footer-content { display: flex; flex-direction: column; align-items: center; gap: 15px; }
+  .footer-title { font-size: 18px; font-weight: bold; color: var(--header-text); }
+  .email-btn { display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.1); color: #fff; text-decoration: none; padding: 12px 24px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); }
+  .email-btn:hover { background: var(--primary); }
+  .email-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+  @media (max-width: 768px) {
+    .categories-grid { grid-template-columns: 1fr; gap: 15px; }
+    .song-item { flex-direction: column; align-items: center; text-align: center; }
+    .song-cover { margin-right: 0; margin-bottom: 15px; width: 100px; height: 100px; }
+    .song-content { width: 100%; }
+    .song-header { flex-direction: column; gap: 10px; }
+    .audio-player { margin-top: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo-wrapper" href="./index.html">
+    <img src="logo.jpg" alt="Логотип" class="logo-img">
+    <span class="logo-text">Pechorin's nature's site</span>
+  </a>
+  <div class="header-controls">
+    <a href="./page2.html" class="back-hub-btn">← Хаб</a>
+    <button class="theme-toggle" id="themeToggle"><img src="sun.jpg" alt="Тема" id="themeIcon"></button>
+    <nav>
+      <button class="menu-btn" id="menuBtn" type="button">Меню ▾</button>
+      <div class="dropdown" id="dropdown">
+        <a href="./index.html">Главная</a>
+        <a href="./page2.html">Приватная зона</a>
+        <a href="./page3.html">Страница 3</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1 class="main-title">Мой плейлист</h1>
+  
+  <div class="categories-grid" id="categoriesGrid">
+    <div class="category-card" data-category="heavy">
+      <span class="category-icon">🔥</span>
+      <h3>Тяжелые</h3>
+    </div>
+    <div class="category-card" data-category="soulful">
+      <span class="category-icon">💔</span>
+      <h3>Душевные</h3>
+    </div>
+    <div class="category-card" data-category="funny">
+      <span class="category-icon">😄</span>
+      <h3>Прикольные</h3>
+    </div>
+  </div>
+
+  <div id="songsContainer" class="songs-list">
+    <div class="empty-msg">Выберите категорию, чтобы увидеть песни</div>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-content">
+    <div class="footer-title">Как связаться с автором?</div>
+    <div class="footer-text">Вопросы и предложения:</div>
+    <a href="mailto:pechorins.nature@gmail.com" class="email-btn">
+      <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+      pechorins.nature@gmail.com
+    </a>
+  </div>
+</footer>
+
+<script src="song/songs.js"></script>
+
+<script>
+  if (sessionStorage.getItem('isPrivateZoneAuth') !== 'true') {
+    window.location.href = './page2.html';
+  }
+
+  const categoriesGrid = document.getElementById('categoriesGrid');
+  const songsContainer = document.getElementById('songsContainer');
+  const categoryCards = document.querySelectorAll('.category-card');
+
+  // Отслеживаем текущий играющий трек, чтобы не было "каши" из звуков
+  let currentAudio = null;
+  let currentBtn = null;
+
+  function renderSongs(category) {
+    categoryCards.forEach(c => c.classList.remove('active'));
+    const activeCard = document.querySelector(`[data-category="${category}"]`);
+    if (activeCard) activeCard.classList.add('active');
+
+    songsContainer.innerHTML = '';
+    
+    // Если переключаем категорию, останавливаем текущую музыку
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio = null;
+      if (currentBtn) {
+        currentBtn.innerHTML = '▶ Слушать';
+        currentBtn = null;
+      }
+    }
+
+    if (typeof songsData === 'undefined') {
+      songsContainer.innerHTML = '<div class="empty-msg" style="color: #ef4444;">Ошибка: Файл songs.js не найден или содержит ошибку.</div>';
+      return;
+    }
+
+    const songs = songsData[category];
+
+    if (!songs || songs.length === 0) {
+      songsContainer.innerHTML = '<div class="empty-msg">В этой категории пока нет песен</div>';
+      return;
+    }
+
+    songs.forEach((song, index) => {
+      const songItem = document.createElement('div');
+      songItem.className = 'song-item';
+      
+      // Уникальный ID для плеера, чтобы можно было к нему обратиться
+      const playerId = `player-${category}-${index}`;
+
+      songItem.innerHTML = `
+        <img src="${song.cover}" alt="${song.title}" class="song-cover" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'100\\' height=\\'100\\'><rect width=\\'100\\' height=\\'100\\' fill=\\'%23e2e8f0\\'/><text x=\\'50\\' y=\\'55\\' font-size=\\'30\\' text-anchor=\\'middle\\' fill=\\'%2364748b\\'>🎵</text></svg>'">
+        <div class="song-content">
+          <div class="song-header">
+            <div class="song-info">
+              <div class="song-title">${song.title}</div>
+              <div class="song-artist">${song.artist}</div>
+            </div>
+            <button class="play-toggle-btn" data-target="${playerId}">▶ Слушать</button>
+          </div>
+          <!-- Скрытый аудиоплеер -->
+          <audio id="${playerId}" class="audio-player" controls preload="none">
+            <source src="${song.link}" type="audio/mpeg">
+            Ваш браузер не поддерживает аудио.
+          </audio>
+        </div>
+      `;
+      
+      songsContainer.appendChild(songItem);
+    });
+
+    // Добавляем обработчики на кнопки "Слушать"
+    document.querySelectorAll('.play-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const targetId = this.getAttribute('data-target');
+        const audioElement = document.getElementById(targetId);
+        
+        // Если нажали на ту же кнопку, которая играет - ставим на паузу
+        if (currentAudio === audioElement) {
+          if (audioElement.paused) {
+            audioElement.play();
+            this.innerHTML = '⏸ Пауза';
+          } else {
+            audioElement.pause();
+            this.innerHTML = '▶ Слушать';
+          }
+          return;
+        }
+
+        // Если играет другая песня - останавливаем её
+        if (currentAudio) {
+          currentAudio.pause();
+          if (currentBtn) currentBtn.innerHTML = '▶ Слушать';
+        }
+
+        // Включаем новую
+        currentAudio = audioElement;
+        currentBtn = this;
+        
+        audioElement.classList.add('active'); // Показываем плеер
+        audioElement.play();
+        this.innerHTML = '⏸ Пауза';
+
+        // Когда музыка заканчивается, возвращаем кнопку в исходное состояние
+        audioElement.onended = () => {
+          this.innerHTML = '▶ Слушать';
+        };
+      });
+    });
+  }
+
+  if (categoryCards.length > 0) {
+    categoryCards.forEach(card => {
+      card.addEventListener('click', () => {
+        const category = card.getAttribute('data-category');
+        renderSongs(category);
+      });
+    });
+  }
+
+  // Тема и меню (без изменений)
+  const initialTheme = localStorage.getItem('theme');
+  if (initialTheme === 'dark') { document.body.setAttribute('data-theme', 'dark'); }
+
+  var btn = document.getElementById('menuBtn');
+  var dropdown = document.getElementById('dropdown');
+  if (btn && dropdown) {
+    btn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); dropdown.classList.toggle('show'); });
+    dropdown.addEventListener('click', (e) => e.stopPropagation());
+    document.addEventListener('click', () => dropdown.classList.remove('show'));
+  }
+
+  const themeToggle = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  const body = document.body;
+  const iconSun = 'sun.jpg'; const iconMoon = 'moon.jpg';
+  
+  if (initialTheme === 'dark') { themeIcon.src = iconMoon; } else { themeIcon.src = iconSun; }
+  
+  themeToggle.addEventListener('click', () => {
+    if (body.getAttribute('data-theme') === 'dark') {
+      body.removeAttribute('data-theme'); themeIcon.src = iconSun; localStorage.setItem('theme', 'light');
+    } else {
+      body.setAttribute('data-theme', 'dark'); themeIcon.src = iconMoon; localStorage.setItem('theme', 'dark');
+    }
+  });
+</script>
+</body>
+</html>
