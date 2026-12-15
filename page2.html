@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Приватная зона</title>
 <style>
-  /* Зелено-бирюзовая палитра (Светлая тема) */ 
+  /* Зелено-бирюзовая палитра (Светлая тема) */
   :root {
     --primary: #0d9488;
     --primary-hover: #0f766e;
@@ -61,10 +61,8 @@
     top: 0;
     z-index: 100;
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    transition: background-color 0.3s ease;
   }
   
-  /* Логотип и название */
   .logo-wrapper {
     display: flex;
     align-items: center;
@@ -86,14 +84,12 @@
     font-weight: bold;
   }
 
-  /* Контейнер для кнопок в шапке */
   .header-controls {
     display: flex;
     align-items: center;
     gap: 15px;
   }
 
-  /* Тумблер темы */
   .theme-toggle {
     background: none;
     border: none;
@@ -117,7 +113,6 @@
     border-radius: 50%;
     object-fit: cover;
     border: 2px solid rgba(255, 255, 255, 0.2);
-    transition: border-color 0.3s;
   }
 
   [data-theme="dark"] .theme-toggle img { border-color: rgba(255, 255, 255, 0.5); }
@@ -168,13 +163,10 @@
   .dropdown a:hover { background: var(--dropdown-hover); }
   .dropdown a.active { background: var(--primary); color: #fff; font-weight: bold; }
 
-  /* === СТИЛИ ДЛЯ ЭКРАНА БЛОКИРОВКИ === */
+  /* === ЭКРАН БЛОКИРОВКИ === */
   #lock-screen {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    top: 0; left: 0; width: 100%; height: 100%;
     background: var(--bg-color);
     z-index: 9999;
     display: flex;
@@ -199,122 +191,64 @@
     width: 100%;
     text-align: center;
     border: 1px solid var(--card-border);
-    transition: transform 0.3s ease;
   }
 
-  /* Круглая иконка замка */
   .lock-icon {
-    width: 64px;
-    height: 64px;
-    object-fit: cover;
-    border-radius: 50%; /* Идеальный круг */
-    margin: 0 auto 20px;
-    display: block;
+    width: 64px; height: 64px;
+    object-fit: cover; border-radius: 50%;
+    margin: 0 auto 20px; display: block;
     border: 2px solid var(--card-border);
   }
 
   .lock-title {
-    font-size: 22px;
-    font-weight: bold;
-    color: var(--header-bg);
-    margin-bottom: 10px;
+    font-size: 22px; font-weight: bold;
+    color: var(--header-bg); margin-bottom: 10px;
   }
   
-  [data-theme="dark"] .lock-title {
-    color: var(--header-text);
-  }
+  [data-theme="dark"] .lock-title { color: var(--header-text); }
 
   .lock-text {
-    font-size: 15px;
-    color: #64748b;
-    margin-bottom: 25px;
-    line-height: 1.5;
+    font-size: 15px; color: #64748b;
+    margin-bottom: 25px; line-height: 1.5;
   }
 
-  /* Обертка для поля ввода и кнопки "глаз" */
-  .password-wrapper {
-    position: relative;
-    width: 100%;
-    margin-bottom: 15px;
-  }
+  .password-wrapper { position: relative; width: 100%; margin-bottom: 15px; }
 
   .lock-input {
-    width: 100%;
-    padding: 12px 50px 12px 15px; /* Отступ справа больше, чтобы текст не залезал под иконку */
-    border: 2px solid #cbd5e1;
-    border-radius: 8px;
-    font-size: 16px;
-    background: transparent;
-    color: var(--text-color);
-    outline: none;
-    transition: border-color 0.3s;
-    text-align: center;
-    letter-spacing: 2px;
+    width: 100%; padding: 12px 50px 12px 15px;
+    border: 2px solid #cbd5e1; border-radius: 8px;
+    font-size: 16px; background: transparent; color: var(--text-color);
+    outline: none; transition: border-color 0.3s;
+    text-align: center; letter-spacing: 2px;
   }
 
-  .lock-input:focus {
-    border-color: var(--primary);
-  }
+  .lock-input:focus { border-color: var(--primary); }
 
-  /* Кнопка "Показать пароль" (Глаз) */
   .toggle-password {
-    position: absolute;
-    right: 10px;
-    top: 50%;
+    position: absolute; right: 10px; top: 50%;
     transform: translateY(-50%);
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    overflow: hidden;
-    transition: transform 0.2s;
+    background: none; border: none; cursor: pointer;
+    padding: 0; display: flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; border-radius: 50%; overflow: hidden;
   }
 
-  .toggle-password:active {
-    transform: translateY(-50%) scale(0.9);
-  }
-
-  /* Стиль для круглой иконки внутри кнопки */
-  .toggle-password img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 50%;
-  }
+  .toggle-password img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 
   .lock-btn {
-    background: var(--primary);
-    color: #fff;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 8px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    width: 100%;
-    transition: background 0.3s, transform 0.2s;
+    background: var(--primary); color: #fff;
+    border: none; padding: 12px 24px; border-radius: 8px;
+    font-size: 16px; font-weight: bold; cursor: pointer;
+    width: 100%; transition: background 0.3s;
   }
 
-  .lock-btn:hover {
-    background: var(--primary-hover);
-    transform: translateY(-2px);
-  }
+  .lock-btn:hover { background: var(--primary-hover); }
 
   .lock-error {
-    color: #ef4444;
-    font-size: 14px;
-    margin-top: 15px;
-    min-height: 20px;
-    font-weight: bold;
+    color: #ef4444; font-size: 14px;
+    margin-top: 15px; min-height: 20px; font-weight: bold;
   }
 
-  /* === ОСНОВНОЙ КОНТЕНТ (Изначально скрыт) === */
+  /* === ОСНОВНОЙ КОНТЕНТ (ХАБ) === */
   #protected-content {
     display: none;
     flex-direction: column;
@@ -334,23 +268,90 @@
 
   main {
     flex: 1;
-    padding: 40px 24px;
-    max-width: 800px;
+    padding: 60px 24px;
+    max-width: 900px;
     margin: 0 auto;
     width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
   }
 
-  .content-placeholder {
-    background: var(--card-bg);
-    border-radius: 12px;
-    padding: 50px 30px;
-    border: 1px dashed var(--primary);
+  .hub-title {
+    font-size: 32px;
+    margin-bottom: 40px;
     text-align: center;
-    color: var(--text-color);
-    transition: all 0.3s ease;
+    color: var(--header-bg);
+  }
+  
+  [data-theme="dark"] .hub-title { color: var(--header-text); }
+
+  .hub-grid {
+    display: grid;
+    grid-template-columns: 1fr; /* Теперь одна колонка, так как карточка одна */
+    gap: 30px;
+    width: 100%;
+    max-width: 400px; /* Ограничили ширину, чтобы карточка не была гигантской */
   }
 
-  /* Подвал */
+  .hub-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 40px 30px;
+    text-align: center;
+    text-decoration: none;
+    color: var(--text-color);
+    border: 2px solid var(--card-border);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hub-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(135deg, transparent 0%, rgba(13, 148, 136, 0.1) 100%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .hub-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(13, 148, 136, 0.2);
+    border-color: var(--primary);
+  }
+
+  .hub-card:hover::before { opacity: 1; }
+
+  .hub-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+    display: block;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hub-card-title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: var(--header-bg);
+    position: relative;
+    z-index: 1;
+  }
+  
+  [data-theme="dark"] .hub-card-title { color: var(--header-text); }
+
+  .hub-card-text {
+    font-size: 15px;
+    color: #64748b;
+    position: relative;
+    z-index: 1;
+  }
+
   footer {
     background: var(--footer-bg);
     color: var(--footer-text);
@@ -360,50 +361,23 @@
     transition: background-color 0.3s ease;
   }
 
-  .footer-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 15px;
-  }
-
-  .footer-title {
-    font-size: 18px;
-    font-weight: bold;
-    color: var(--header-text);
-  }
-
-  .footer-text {
-    font-size: 14px;
-    opacity: 0.9;
-  }
+  .footer-content { display: flex; flex-direction: column; align-items: center; gap: 15px; }
+  .footer-title { font-size: 18px; font-weight: bold; color: var(--header-text); }
+  .footer-text { font-size: 14px; opacity: 0.9; }
 
   .email-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    background: rgba(255, 255, 255, 0.1);
-    color: #fff;
-    text-decoration: none;
-    padding: 12px 24px;
-    border-radius: 8px;
-    font-size: 16px;
-    font-weight: bold;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    transition: all 0.3s ease;
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(255, 255, 255, 0.1); color: #fff; text-decoration: none;
+    padding: 12px 24px; border-radius: 8px; font-size: 16px; font-weight: bold;
+    border: 1px solid rgba(255, 255, 255, 0.2); transition: all 0.3s ease;
     margin-top: 5px;
   }
 
-  .email-btn:hover {
-    background: var(--primary);
-    border-color: var(--primary);
-    transform: translateY(-2px);
-  }
+  .email-btn:hover { background: var(--primary); border-color: var(--primary); transform: translateY(-2px); }
+  .email-btn svg { width: 20px; height: 20px; fill: currentColor; }
 
-  .email-btn svg {
-    width: 20px;
-    height: 20px;
-    fill: currentColor;
+  @media (max-width: 768px) {
+    .hub-title { font-size: 24px; }
   }
 </style>
 </head>
@@ -412,29 +386,23 @@
 <!-- Экран блокировки -->
 <div id="lock-screen">
   <div class="lock-card" id="lockCard">
-    
-    <!-- ВАША ИКОНКА ЗАМКА -->
     <img src="lock.jpg" alt="Замок" class="lock-icon">
-    
     <h1 class="lock-title">Доступ к странице ограничен</h1>
-    <p class="lock-text">Для входа к этой странице необходимо ввести код-пароль.</p>
+    <p class="lock-text">Для входа необходимо ввести код-пароль.</p>
     
     <div class="password-wrapper">
       <input type="password" id="password-input" class="lock-input" placeholder="Введите пароль" autocomplete="off">
-      
-      <!-- Кнопка "Показать пароль" с вашей иконкой -->
       <button type="button" id="toggle-password" class="toggle-password" title="Показать пароль">
-        <img src="eye-closed.png" alt="Показать" id="eyeIcon">
+        <img src="eye-close.jpg" alt="Показать" id="eyeIcon">
       </button>
     </div>
 
     <button id="submit-btn" class="lock-btn">Войти</button>
-    
     <div id="error-msg" class="lock-error"></div>
   </div>
 </div>
 
-<!-- Основной контент, который откроется после ввода пароля -->
+<!-- Основной контент (Хаб) -->
 <div id="protected-content">
   
   <header>
@@ -460,9 +428,17 @@
   </header>
 
   <main>
-    <div class="content-placeholder">
-      <h1 style="margin-bottom: 20px;">Добро пожаловать в секретный раздел!</h1>
-      <p>Вы успешно ввели пароль. Здесь будет располагаться закрытый контент, доступный только избранным.</p>
+    <h1 class="hub-title">Добро пожаловать в приватную зону</h1>
+    
+    <div class="hub-grid">
+      
+      <!-- Карточка Плейлиста (теперь только она) -->
+      <a href="./playlist.html" class="hub-card">
+        <span class="hub-icon">🎵</span>
+        <div class="hub-card-title">Плейлист</div>
+        <div class="hub-card-text">Музыка, которая меня вдохновляет</div>
+      </a>
+
     </div>
   </main>
 
@@ -470,7 +446,6 @@
     <div class="footer-content">
       <div class="footer-title">Как связаться с автором?</div>
       <div class="footer-text">В случае возникновения каких-либо вопросов можно написать на почту:</div>
-      
       <a href="mailto:pechorins.nature@gmail.com" class="email-btn">
         <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
         pechorins.nature@gmail.com
@@ -481,7 +456,6 @@
 </div>
 
 <script>
-  // ВСТАВЬТЕ СЮДА ВАШ ПАРОЛЬ (в кавычках)
   const SECRET_PASSWORD = '05042008'; 
 
   const lockScreen = document.getElementById('lock-screen');
@@ -493,14 +467,14 @@
   const togglePasswordBtn = document.getElementById('toggle-password');
   const eyeIcon = document.getElementById('eyeIcon');
 
-  // ВСТАВЬТЕ СЮДА НАЗВАНИЯ ВАШИХ ИКОНОК ДЛЯ ГЛАЗ
-  const iconEyeOpen = 'eye-open.jpg';   // Открытый глаз (пароль виден)
-  const iconEyeClosed = 'eye-close.jpg'; // Закрытый глаз (пароль скрыт)
+  const iconEyeOpen = 'eye-open.jpg';   
+  const iconEyeClosed = 'eye-close.jpg'; 
 
-  // Устанавливаем начальную иконку (закрытый глаз)
   eyeIcon.src = iconEyeClosed;
 
-  // Переключение видимости пароля
+  // Убрали авто-вход, всегда показываем пароль
+  passwordInput.focus();
+
   togglePasswordBtn.addEventListener('click', () => {
     if (passwordInput.type === 'password') {
       passwordInput.type = 'text';
@@ -511,24 +485,18 @@
     }
   });
 
-  // Функция проверки пароля
   function checkPassword() {
     const enteredPassword = passwordInput.value.trim();
-    
     if (enteredPassword === SECRET_PASSWORD) {
-      // Пароль верный: скрываем замок, показываем контент
+      sessionStorage.setItem('isPrivateZoneAuth', 'true'); 
       lockScreen.classList.add('hidden');
       protectedContent.classList.add('visible');
       errorMsg.textContent = '';
-      
-      // Инициализируем меню и темы после появления контента
       initMenuAndTheme();
     } else {
-      // Пароль неверный: показываем ошибку и трясем карточку
       errorMsg.textContent = 'Неверный пароль. Попробуйте снова.';
       passwordInput.value = '';
       passwordInput.focus();
-      
       lockCard.style.transform = 'translateX(-10px)';
       setTimeout(() => lockCard.style.transform = 'translateX(10px)', 100);
       setTimeout(() => lockCard.style.transform = 'translateX(-10px)', 200);
@@ -536,21 +504,17 @@
     }
   }
 
-  // Обработчики событий для ввода пароля
   submitBtn.addEventListener('click', checkPassword);
   passwordInput.addEventListener('keypress', function (e) {
     if (e.key === 'Enter') checkPassword();
   });
 
-  // Применяем сохраненную тему сразу при загрузке (даже для экрана блокировки)
   const initialTheme = localStorage.getItem('theme');
   if (initialTheme === 'dark') {
     document.body.setAttribute('data-theme', 'dark');
   }
 
-  // Функция инициализации меню и темы (вызывается после разблокировки)
   function initMenuAndTheme() {
-    // --- Меню ---
     var btn = document.getElementById('menuBtn');
     var dropdown = document.getElementById('dropdown');
     if (btn && dropdown) {
@@ -562,7 +526,6 @@
       document.addEventListener('click', function () { dropdown.classList.remove('show'); });
     }
 
-    // --- Темы ---
     const themeToggle = document.getElementById('themeToggle');
     const themeIcon = document.getElementById('themeIcon');
     const body = document.body;
