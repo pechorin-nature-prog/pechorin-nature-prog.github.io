@@ -42,10 +42,21 @@
   
   /* Стили для категорий */
   .categories-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
-  .category-card { background: var(--card-bg); border-radius: 16px; padding: 30px 20px; text-align: center; cursor: pointer; border: 2px solid var(--card-border); transition: 0.3s; }
+  .category-card { background: var(--card-bg); border-radius: 16px; padding: 30px 20px; text-align: center; cursor: pointer; border: 2px solid var(--card-border); transition: 0.3s; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .category-card:hover { transform: translateY(-5px); border-color: var(--primary); box-shadow: 0 10px 20px rgba(13, 148, 136, 0.15); }
   .category-card.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .category-icon { font-size: 40px; margin-bottom: 10px; display: block; }
+  
+  /* Иконки категорий (заменили эмодзи на картинки) */
+  .category-icon {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    margin-bottom: 12px;
+    display: block;
+    border-radius: 50%; /* Делает круглыми, если иконки квадратные */
+    pointer-events: none;
+  }
+  
   .category-card h3 { font-size: 20px; color: var(--header-bg); margin: 0; }
   [data-theme="dark"] .category-card h3 { color: var(--header-text); }
   .category-card.active h3 { color: #fff; }
@@ -55,21 +66,16 @@
   .song-item { display: flex; align-items: flex-start; background: var(--card-bg); border-radius: 12px; padding: 15px; border: 1px solid var(--card-border); transition: 0.2s; }
   .song-cover { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; margin-right: 20px; background: #e2e8f0; flex-shrink: 0; }
   
-  /* Обертка для инфы и плеера */
   .song-content { flex: 1; display: flex; flex-direction: column; }
   .song-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .song-info { display: flex; flex-direction: column; }
   .song-title { font-size: 18px; font-weight: bold; margin-bottom: 4px; }
   .song-artist { font-size: 14px; color: #64748b; }
   
-  /* Встроенный плеер (скрыт по умолчанию) */
   .audio-player { display: none; margin-top: 10px; width: 100%; }
   .audio-player.active { display: block; }
-  
-  /* Кастомный вид для аудио тега */
   audio { width: 100%; height: 40px; outline: none; border-radius: 20px; }
 
-  /* Кнопка "Слушать" */
   .play-toggle-btn { background: var(--primary); color: #fff; border: none; padding: 8px 16px; border-radius: 20px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.3s; font-size: 14px; white-space: nowrap; }
   .play-toggle-btn:hover { background: var(--primary-hover); transform: scale(1.05); }
   
@@ -117,16 +123,17 @@
   <h1 class="main-title">Мой плейлист</h1>
   
   <div class="categories-grid" id="categoriesGrid">
+    <!-- ИКОНКИ КАТЕГОРИЙ: замените пути на свои, если файлы называются иначе -->
     <div class="category-card" data-category="heavy">
-      <span class="category-icon">🔥</span>
+      <img src="song/icons/gitar.jpg" alt="Тяжелые" class="category-icon" onerror="this.style.display='none'; this.nextElementSibling.insertAdjacentHTML('beforebegin','<span class=\'category-icon\'>🔥</span>')">
       <h3>Тяжелые</h3>
     </div>
     <div class="category-card" data-category="soulful">
-      <span class="category-icon">💔</span>
+      <img src="song/icons/heart.jpg" alt="Душевные" class="category-icon" onerror="this.style.display='none'; this.nextElementSibling.insertAdjacentHTML('beforebegin','<span class=\'category-icon\'>💔</span>')">
       <h3>Душевные</h3>
     </div>
     <div class="category-card" data-category="funny">
-      <span class="category-icon">😄</span>
+      <img src="song/icons/funny.jpg" alt="Прикольные" class="category-icon" onerror="this.style.display='none'; this.nextElementSibling.insertAdjacentHTML('beforebegin','<span class=\'category-icon\'>😄</span>')">
       <h3>Прикольные</h3>
     </div>
   </div>
@@ -158,7 +165,6 @@
   const songsContainer = document.getElementById('songsContainer');
   const categoryCards = document.querySelectorAll('.category-card');
 
-  // Отслеживаем текущий играющий трек, чтобы не было "каши" из звуков
   let currentAudio = null;
   let currentBtn = null;
 
@@ -169,7 +175,6 @@
 
     songsContainer.innerHTML = '';
     
-    // Если переключаем категорию, останавливаем текущую музыку
     if (currentAudio) {
       currentAudio.pause();
       currentAudio = null;
@@ -195,7 +200,6 @@
       const songItem = document.createElement('div');
       songItem.className = 'song-item';
       
-      // Уникальный ID для плеера, чтобы можно было к нему обратиться
       const playerId = `player-${category}-${index}`;
 
       songItem.innerHTML = `
@@ -208,7 +212,6 @@
             </div>
             <button class="play-toggle-btn" data-target="${playerId}">▶ Слушать</button>
           </div>
-          <!-- Скрытый аудиоплеер -->
           <audio id="${playerId}" class="audio-player" controls preload="none">
             <source src="${song.link}" type="audio/mpeg">
             Ваш браузер не поддерживает аудио.
@@ -219,13 +222,11 @@
       songsContainer.appendChild(songItem);
     });
 
-    // Добавляем обработчики на кнопки "Слушать"
     document.querySelectorAll('.play-toggle-btn').forEach(btn => {
       btn.addEventListener('click', function() {
         const targetId = this.getAttribute('data-target');
         const audioElement = document.getElementById(targetId);
         
-        // Если нажали на ту же кнопку, которая играет - ставим на паузу
         if (currentAudio === audioElement) {
           if (audioElement.paused) {
             audioElement.play();
@@ -237,21 +238,18 @@
           return;
         }
 
-        // Если играет другая песня - останавливаем её
         if (currentAudio) {
           currentAudio.pause();
           if (currentBtn) currentBtn.innerHTML = '▶ Слушать';
         }
 
-        // Включаем новую
         currentAudio = audioElement;
         currentBtn = this;
         
-        audioElement.classList.add('active'); // Показываем плеер
+        audioElement.classList.add('active');
         audioElement.play();
         this.innerHTML = '⏸ Пауза';
 
-        // Когда музыка заканчивается, возвращаем кнопку в исходное состояние
         audioElement.onended = () => {
           this.innerHTML = '▶ Слушать';
         };
@@ -268,7 +266,6 @@
     });
   }
 
-  // Тема и меню (без изменений)
   const initialTheme = localStorage.getItem('theme');
   if (initialTheme === 'dark') { document.body.setAttribute('data-theme', 'dark'); }
 
